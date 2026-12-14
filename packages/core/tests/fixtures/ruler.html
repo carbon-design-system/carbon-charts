@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Large line chart tooltips</title>
+	</head>
+	<body>
+		<button id="update">Update data</button>
+		<div id="chart" style="width: 960px"></div>
+		<script type="module">
+			import { LineChart } from '/src/charts/line.ts'
+			import '/scss/index.scss'
+
+			const data = Array.from({ length: 999 }, (_, key) =>
+				Array.from({ length: 9 }, (_, series) => ({
+					group: `Series ${series + 1}`,
+					key,
+					value: series * 10 + Math.sin(key / 40) * 5
+				}))
+			).flat()
+			const chart = new LineChart(document.getElementById('chart'), {
+				data,
+				options: {
+					title: '8,991 readings without point markers',
+					height: '450px',
+					animations: false,
+					points: { enabled: false },
+					toolbar: { enabled: false },
+					axes: {
+						bottom: { mapsTo: 'key', scaleType: 'linear' },
+						left: { mapsTo: 'value', scaleType: 'linear' }
+					}
+				}
+			})
+			document.getElementById('update').addEventListener('click', () => {
+				chart.model.setData(data.map(d => ({ ...d, value: 100 })))
+			})
+		</script>
+	</body>
+</html>
