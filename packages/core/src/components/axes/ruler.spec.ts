@@ -135,6 +135,69 @@ describe('ruler', () => {
 		expect(svg.querySelector('line.ruler-line').getAttribute('y1')).toBe('20')
 	})
 
+	it('cancels pending work when listeners are removed', () => {
+		move(10)
+		ruler.removeBackdropEventListeners()
+
+		expect(cancelAnimationFrame).toHaveBeenCalledWith(1)
+		frame(0)
+		move(20)
+		expect(dispatchEvent).not.toHaveBeenCalled()
+		expect(requestAnimationFrame).toHaveBeenCalledOnce()
+
+		ruler.render()
+		move(20)
+		frame(16)
+		expect(dispatchEvent).toHaveBeenLastCalledWith(
+			Events.Tooltip.SHOW,
+			expect.objectContaining({ data: data.slice(2) })
+		)
+	})
+
+	it('does not show a tooltip after leaving before the first frame', () => {
+		move(10)
+		ruler.backdrop.node().dispatchEvent(new MouseEvent('mouseout'))
+		frame(0)
+
+		expect(cancelAnimationFrame).toHaveBeenCalledWith(1)
+		expect(dispatchEvent.mock.calls).toEqual([[Events.Tooltip.HIDE]])
+	})
+
+	it('ignores empty data and non-finite domain coordinates', () => {
+		data = []
+		move(10)
+		frame(0)
+		expect(dispatchEvent).not.toHaveBeenCalled()
+
+		data = [{ group: 'A', date: NaN, value: 1 }]
+		ruler.render()
+		move(10)
+		frame(16)
+		expect(dispatchEvent).not.toHaveBeenCalled()
+	})
+
+	it('uses new data after a render with point markers disabled', () => {
+		select(svg).selectAll('[role=graphics-symbol]').remove()
+		move(10)
+		frame(0)
+
+		data = [{ group: 'A', date: 10, value: 99 }]
+		ruler.render()
+		move(10)
+		frame(16)
+
+		expect(dispatchEvent).toHaveBeenLastCalledWith(
+			Events.Tooltip.SHOW,
+			expect.objectContaining({ data })
+		)
+
+		data = []
+		ruler.render()
+		move(10)
+		frame(32)
+		expect(dispatchEvent).toHaveBeenLastCalledWith(Events.Tooltip.HIDE)
+	})
+
 	it('indexes a 1,000-reading, 9-series chart only once', () => {
 		data = Array.from({ length: 1000 }, (_value, date) =>
 			Array.from({ length: 9 }, (_level, level) => ({

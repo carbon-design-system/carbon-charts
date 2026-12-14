@@ -20,13 +20,13 @@ export class Ruler extends Component {
 
 	backdrop: GenericSvgSelection
 	elementsToHighlight?: GenericSvgSelection
-	private domainValues?: number[]
+	private domainValues: number[] = []
 	private pointsByDomain?: Map<number, ChartTabularData>
 	private elementsByDomain?: Map<number, SVGGraphicsElement[]>
 	private activeDomainValue?: number
 	private frame?: number
-	private rulerEvent: CustomEvent
-	private rulerPosition: [number, number]
+	private rulerEvent?: CustomEvent
+	private rulerPosition?: [number, number]
 	isXGridEnabled = getProperty(this.getOptions(), 'grid', 'x', 'enabled')
 	isYGridEnabled = getProperty(this.getOptions(), 'grid', 'y', 'enabled')
 	// flag for checking whether ruler event listener is added or not
@@ -43,7 +43,7 @@ export class Ruler extends Component {
 			'alwaysShowRulerTooltip'
 		)
 		const shouldEnableRuler = isRulerEnabled || alwaysShowRulerTooltip
-		this.domainValues = undefined
+		this.domainValues = []
 		this.pointsByDomain = undefined
 		this.elementsByDomain = undefined
 		this.activeDomainValue = undefined
@@ -64,6 +64,8 @@ export class Ruler extends Component {
 			cancelAnimationFrame(this.frame)
 			this.frame = undefined
 		}
+		this.rulerEvent = undefined
+		this.rulerPosition = undefined
 	}
 
 	formatTooltipData(tooltipData: any) {
@@ -98,7 +100,11 @@ export class Ruler extends Component {
 			})
 		}
 
-		const dataPointsMatchingRulerLine = this.pointsByDomain.get(domainValue)
+		const dataPointsMatchingRulerLine = this.pointsByDomain?.get(domainValue)
+		if (!dataPointsMatchingRulerLine) {
+			this.hideRuler()
+			return
+		}
 		const tooltipData = dataPointsMatchingRulerLine.filter(d => {
 			const rangeIdentifier = this.services.cartesianScales.getRangeIdentifier(d)
 			const value = d[rangeIdentifier]
@@ -197,7 +203,9 @@ export class Ruler extends Component {
 				if (this.frame === undefined) {
 					this.frame = requestAnimationFrame(() => {
 						this.frame = undefined
-						this.showRuler(this.rulerEvent, this.rulerPosition)
+						if (this.rulerEvent && this.rulerPosition) {
+							this.showRuler(this.rulerEvent, this.rulerPosition)
+						}
 					})
 				}
 			})
@@ -206,6 +214,8 @@ export class Ruler extends Component {
 					cancelAnimationFrame(this.frame)
 					this.frame = undefined
 				}
+				this.rulerEvent = undefined
+				this.rulerPosition = undefined
 				this.hideRuler()
 			})
 	}
