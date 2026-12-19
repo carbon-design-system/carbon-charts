@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 import {
 	extent,
 	max,
@@ -609,7 +611,21 @@ export class CartesianScales extends Service {
 		if (scaleType === ScaleTypes.LINEAR && domain[0] === 0 && domain[1] === 0) {
 			domain = [0, 1]
 		}
+		const [lower, upper] = domain
 		domain = this.extendsDomain(axisPosition, domain)
+
+		// Log bars start at the domain minimum. Additive padding can cross zero
+		// or disappear after the log transform, leaving the smallest bar invisible.
+		if (scaleType === ScaleTypes.LOG && lower > 0 && Number.isFinite(upper)) {
+			const padding = Math.max(lower * axisConfigs.paddingRatio, Number.MIN_VALUE)
+			if (Math.log(domain[0]) === Math.log(lower)) {
+				domain[0] = Math.max(lower - padding, Number.MIN_VALUE)
+			}
+			if (Math.log(lower) === Math.log(upper)) {
+				domain[1] = upper + padding
+			}
+			domain[1] = Math.min(domain[1], Number.MAX_VALUE)
+		}
 
 		return domain
 	}

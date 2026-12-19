@@ -57,3 +57,34 @@ describe('inferred zero-only linear domains', () => {
 		).toThrow()
 	})
 })
+
+describe('inferred logarithmic domains', () => {
+	const logAxis = { scaleType: ScaleTypes.LOG }
+
+	it.each([
+		[169, 65000],
+		[169],
+		[169, 169],
+		[1000, 1000 + 1e-12],
+		[1e-300, 1e300],
+		[1e-323],
+		[Number.MAX_VALUE]
+	])('keeps the smallest positive value above the baseline (case %#)', (...values) => {
+		const [lower, upper] = createScales(values, logAxis).getScaleDomain(AxisPositions.LEFT)
+		expect(lower).toBeGreaterThan(0)
+		expect(Math.log(lower)).toBeLessThan(Math.log(Math.min(...values)))
+		expect(upper).toBeGreaterThanOrEqual(Math.max(...values))
+		expect(Number.isFinite(upper)).toBe(true)
+	})
+
+	it('keeps existing padding when it already leaves room below the minimum', () => {
+		expect(createScales([10, 20], logAxis).getScaleDomain(AxisPositions.LEFT)).toEqual([9, 21])
+	})
+
+	it('does not move the baseline of an explicit log domain', () => {
+		const axis = { ...logAxis, domain: [169, 65000] }
+		expect(createScales([169, 65000], axis).getScaleDomain(AxisPositions.LEFT)).toEqual([
+			169, 71483.1
+		])
+	})
+})
