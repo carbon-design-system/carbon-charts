@@ -99,15 +99,14 @@ export class StackedBar extends Bar {
 				 * generateSVGPathString() to decide whether it needs to flip them
 				 */
 				const barWidth = this.getBarWidth()
-				const x0 = this.services.cartesianScales.getDomainValue(key) - barWidth / 2
-				const x1 = x0 + barWidth
-				const y0 = this.services.cartesianScales.getRangeValue(d[0])
-				let y1 = this.services.cartesianScales.getRangeValue(d[1])
-
-				// don't show if part of bar is out of zoom domain
-				if (this.isOutsideZoomedDomain(x0, x1)) {
+				const position = this.services.cartesianScales.getDomainValue(key)
+				const bounds = this.getBarBounds(position, barWidth)
+				if (!bounds) {
 					return
 				}
+				const { x0, x1 } = bounds
+				const y0 = this.services.cartesianScales.getRangeValue(d[0])
+				let y1 = this.services.cartesianScales.getRangeValue(d[1])
 
 				// Add the divider gap
 				if (Math.abs(y1 - y0) > 0 && Math.abs(y1 - y0) > options.bars.dividerSize) {

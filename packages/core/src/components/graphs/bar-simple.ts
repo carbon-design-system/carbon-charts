@@ -75,8 +75,12 @@ export class SimpleBar extends Bar {
 				const barWidth = this.getBarWidth()
 				const value = d[rangeIdentifier]
 
-				const x0 = this.services.cartesianScales.getDomainValue(d) - barWidth / 2
-				const x1 = x0 + barWidth
+				const position = this.services.cartesianScales.getDomainValue(d)
+				const bounds = this.getBarBounds(position, barWidth)
+				if (!bounds) {
+					return
+				}
+				const { x0, x1 } = bounds
 				let y0: number, y1: number
 				if (Array.isArray(value) && value.length === 2) {
 					y0 = this.services.cartesianScales.getRangeValue(value[0])
@@ -100,11 +104,6 @@ export class SimpleBar extends Bar {
 					} else {
 						y1 = y0 + 2
 					}
-				}
-
-				// don't show if part of bar is out of zoom domain
-				if (this.isOutsideZoomedDomain(x0, x1)) {
-					return
 				}
 
 				return generateSVGPathString({ x0, x1, y0, y1 }, orientation)

@@ -144,10 +144,8 @@ export class GroupedBar extends Bar {
 				const y0 = this.services.cartesianScales.getValueThroughAxisPosition(rangeAxis, lowerBound)
 				const y1 = this.services.cartesianScales.getRangeValue(d)
 
-				// don't show if part of bar is out of zoom domain - test zoom on bar pos, not group
-				const zoomx0 = this.services.cartesianScales.getDomainValue(d) - barWidth / 2
-				const zoomx1 = zoomx0 + barWidth
-				if (this.isOutsideZoomedDomain(zoomx0, zoomx1)) {
+				// Keep the entire group when its domain value is in the zoom range.
+				if (!this.getBarBounds(this.services.cartesianScales.getDomainValue(d), barWidth)) {
 					return
 				}
 				return generateSVGPathString(
