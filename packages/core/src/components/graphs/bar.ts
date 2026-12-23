@@ -26,19 +26,25 @@ export class Bar extends Component {
 		return Math.min(options.bars.maxWidth, (mainXScale as any).step() / 2)
 	}
 
-	protected isOutsideZoomedDomain(x0: number, x1: number) {
-		const dataCount = this.model.getDisplayData().length
-		// if only one data point, never out of zoom domain
-		// or it becomes a blank chart
-		if (dataCount <= 1) {
-			return false
+	protected getBarBounds(position: number, width: number) {
+		const x0 = position - width / 2
+		const x1 = x0 + width
+		const zoomDomain = this.model.get('zoomDomain')
+		if (zoomDomain === undefined || this.model.getDisplayData().length <= 1) {
+			return { x0, x1 }
 		}
 
-		const zoomDomain = this.model.get('zoomDomain')
-		if (zoomDomain !== undefined) {
-			const domainScale = this.services.cartesianScales.getDomainScale()
-			return x0 < domainScale(zoomDomain[0]) || x1 > domainScale(zoomDomain[1])
+		const domainScale = this.services.cartesianScales.getDomainScale()
+		const start = domainScale(zoomDomain[0])
+		const end = domainScale(zoomDomain[1])
+		const min = Math.min(start, end)
+		const max = Math.max(start, end)
+
+		// A bar belongs to the range by its center. Clip only the part beyond the plot.
+		if (position < min || position > max) {
+			return
 		}
-		return false
+
+		return { x0: Math.max(x0, min), x1: Math.min(x1, max) }
 	}
 }

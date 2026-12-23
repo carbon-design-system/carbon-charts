@@ -34,3 +34,18 @@ for (const orientation of ['horizontal', 'vertical']) {
 		})
 	}
 }
+
+test('bars at both ends of a time zoom remain visible', async ({ page }) => {
+	await page.goto('/tests/fixtures/bar-zoom.html')
+	const bars = page.locator('#chart path.bar[d]')
+	await expect(bars).toHaveCount(3)
+	for (const [index, value] of ['20', '30', '40'].entries()) {
+		await expect(bars.nth(index)).toHaveAttribute('aria-label', value)
+		await expect(bars.nth(index)).toBeVisible()
+	}
+	const widths = await bars.evaluateAll(nodes =>
+		nodes.map(bar => bar.getBoundingClientRect().width)
+	)
+	expect(widths[0]).toBeCloseTo(widths[1] / 2, 1)
+	expect(widths[2]).toBeCloseTo(widths[1] / 2, 1)
+})

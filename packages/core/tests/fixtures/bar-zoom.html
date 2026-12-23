@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 Minwook Shin -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Bars at zoom boundaries</title>
+	</head>
+	<body>
+		<div id="chart" style="width: 600px"></div>
+		<script type="module">
+			import { SimpleBarChart } from '/src/charts/bar-simple.ts'
+			import '/scss/index.scss'
+
+			const date = day => new Date(2026, 0, day)
+			new SimpleBarChart(document.getElementById('chart'), {
+				data: [1, 2, 3, 4, 5].map(day => ({ group: 'A', date: date(day), value: day * 10 })),
+				options: {
+					height: '320px',
+					animations: false,
+					axes: {
+						left: { mapsTo: 'value' },
+						bottom: { mapsTo: 'date', scaleType: 'time' }
+					},
+					zoomBar: {
+						top: { enabled: true, type: 'slider_view', initialZoomDomain: [date(2), date(4)] }
+					}
+				}
+			})
+		</script>
+	</body>
+</html>
