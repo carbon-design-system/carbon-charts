@@ -72,6 +72,13 @@ export class Scatter extends Component {
 		return this.filterBasedOnZoomDomain(scatterData)
 	}
 
+	// Identifies a datapoint between renders
+	getDatumKey(datum: any, groupMapsTo: string, domainIdentifier: string) {
+		const value = datum[domainIdentifier]
+		// A Date's string has no milliseconds, so use its time value
+		return `${datum[groupMapsTo]}-${value instanceof Date ? value.getTime() : value}`
+	}
+
 	render(animate: boolean) {
 		const isScatterEnabled =
 			getProperty(this.getOptions(), 'points', 'enabled') ||
@@ -98,9 +105,8 @@ export class Scatter extends Component {
 		// Update data on dot groups
 		const circles = svg
 			.selectAll('circle.dot')
-			.data(
-				this.getScatterData(),
-				(datum: any) => `${datum[groupMapsTo]}-${datum[domainIdentifier]}`
+			.data(this.getScatterData(), (datum: any) =>
+				this.getDatumKey(datum, groupMapsTo, domainIdentifier)
 			) as Selection<SVGCircleElement, any, HTMLElement, any>
 
 		// Remove circles that need to be removed

@@ -40,9 +40,8 @@ export class Lollipop extends Scatter {
 		// Update data on lines
 		const lines = svg
 			.selectAll('line.line')
-			.data(
-				this.getScatterData(),
-				(datum: any) => `${datum[groupMapsTo]}-${datum[domainIdentifier]}`
+			.data(this.getScatterData(), (datum: any) =>
+				this.getDatumKey(datum, groupMapsTo, domainIdentifier)
 			)
 
 		// Remove lines that are no longer needed
