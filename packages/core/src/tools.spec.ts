@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { getProperty, mergeDefaultChartOptions } from './tools'
-import { ScaleTypes } from './interfaces/enums'
+import { getProperty, mergeDefaultChartOptions, truncateLabel } from './tools'
+import { ScaleTypes, TruncationTypes } from './interfaces/enums'
 
 describe('Tools.getProperty', () => {
 	it('works with simple nested object containing a number > 0', () => {
@@ -94,5 +94,15 @@ describe('Tools.mergeDefaultChartOptions', () => {
 		}
 
 		expect(mergeDefaultChartOptions(defaultOptions, providedOptions)).toEqual(expectedMerge)
+	})
+})
+
+describe('Tools.truncateLabel', () => {
+	it.each([
+		[1, 'I...'],
+		[2, 'I...l'],
+		[4, 'Is...ul']
+	] as const)('truncates in the middle with numCharacter set to %i', (count, expected) => {
+		expect(truncateLabel('Istanbul', TruncationTypes.MID_LINE, count)).toBe(expected)
 	})
 })

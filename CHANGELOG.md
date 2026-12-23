@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [Unreleased]
+
+- Fix middle truncation appending the full label when `numCharacter` is 1 (#2176).
+
 ## 1.27.28 (2026-12-07)
 
 **Note:** Version bump only for package @carbon/charts-monorepo

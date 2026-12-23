@@ -225,6 +225,10 @@ export function truncateLabel(fullText: any, truncationType: any, numCharacter: 
 		return fullText
 	}
 	if (truncationType === TruncationTypes.MID_LINE) {
+		// With one character, the suffix offset rounds to zero and returns the entire label.
+		if (numCharacter === 1) {
+			return fullText.slice(0, 1) + '...'
+		}
 		return fullText.substr(0, numCharacter / 2) + '...' + fullText.substr(-numCharacter / 2)
 	} else if (truncationType === TruncationTypes.FRONT_LINE) {
 		return '...' + fullText.substr(-numCharacter)
