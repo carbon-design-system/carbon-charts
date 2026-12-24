@@ -116,6 +116,11 @@ export class Area extends Component {
 			return
 		}
 
+		// Keep only the characters of the group name that are safe in a selector and in url()
+		const gradientElementId = this.services.domUtils.generateElementIDString(
+			`${groupedData[0].name.replace(/[^\w-]/g, '')}_${this.gradient_id}`
+		)
+
 		if (isGradientAllowed) {
 			// The fill value of area has been overwritten, get color value from stroke color class instead
 			const strokePathElement = chartMainContainer
@@ -142,9 +147,7 @@ export class Area extends Component {
 			}
 			GradientUtils.appendOrUpdateLinearGradient({
 				svg: this.parent,
-				id: this.services.domUtils.generateElementIDString(
-					`${groupedData[0].name.replace(' ', '')}_${this.gradient_id}`
-				),
+				id: gradientElementId,
 				x1: '0%',
 				x2: '0%',
 				y1: '0%',
@@ -167,13 +170,7 @@ export class Area extends Component {
 		if (isGradientAllowed) {
 			enteringAreas
 				.merge(areas as any)
-				.style(
-					'fill',
-					(group: any) =>
-						`url(#${this.services.domUtils.generateElementIDString(
-							`${group.name.replace(' ', '')}_${this.gradient_id}`
-						)})`
-				)
+				.style('fill', `url(#${gradientElementId})`)
 				.attr('class', 'area')
 				.attr('class', (group: any) =>
 					this.model.getColorClassName({
