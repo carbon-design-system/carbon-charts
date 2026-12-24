@@ -109,10 +109,10 @@ export class BoxplotChartModel extends ChartModelCartesian {
 						: '&ndash;',
 					getProperty(datum, 'quartiles', 'q_75') !== null &&
 					getProperty(datum, 'quartiles', 'q_25') !== null
-						? (numberFormatter(
-								getProperty(datum, 'quartiles', 'q_75') - getProperty(datum, 'quartiles', 'q_25')
-							),
-							localeCode)
+						? numberFormatter(
+								getProperty(datum, 'quartiles', 'q_75') - getProperty(datum, 'quartiles', 'q_25'),
+								localeCode
+							)
 						: '&ndash;',
 					outliers.map((d: any) => numberFormatter(d, localeCode)).join(',')
 				]
