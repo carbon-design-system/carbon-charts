@@ -348,9 +348,7 @@ export class ChartModel {
 						return formatDateTillMilliSeconds(datum[domainIdentifier])
 					}
 
-					return datum[domainIdentifier] && typeof datum[domainIdentifier].toString === 'function'
-						? datum[domainIdentifier].toString()
-						: datum[domainIdentifier]
+					return datum[domainIdentifier]?.toString()
 				})
 			)
 		}
