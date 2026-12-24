@@ -3,8 +3,13 @@ Copyright IBM Corp. All Rights Reserved.
 SPDX-License-Identifier: Apache-2.0
 */
 import { csvParseRows } from 'd3'
+import ResizeObserver from 'resize-observer-polyfill'
 import { describe, expect, it, vi } from 'vitest'
+import { StackedBarChart } from '@/charts/bar-stacked'
+import { ScaleTypes } from '@/interfaces/enums'
 import { ChartModel } from './model'
+
+global.ResizeObserver = ResizeObserver
 
 describe('CSV export', () => {
 	it('preserves formatted dates, separators, quotes and line breaks within each cell', () => {
@@ -36,6 +41,41 @@ describe('CSV export', () => {
 		expect(csvParseRows(downloadCSV.mock.calls[0][0])).toEqual([
 			formulas.map(value => `\u00a0${value.trim()}`),
 			embedded
+		])
+	})
+})
+
+describe('stacked data', () => {
+	it('keeps the values at key 0 of a linear axis', () => {
+		const holder = document.createElement('div')
+		document.body.appendChild(holder)
+		const chart = new StackedBarChart(holder, {
+			data: [0, 1].flatMap(key => [
+				{ group: 'A', key, value: 2 },
+				{ group: 'B', key, value: 6 }
+			]),
+			options: {
+				axes: {
+					left: { mapsTo: 'value', stacked: true },
+					bottom: { mapsTo: 'key', scaleType: ScaleTypes.LINEAR }
+				}
+			}
+		})
+
+		const stackedData = chart.model.getStackedData({})
+		chart.destroy()
+
+		expect(
+			stackedData.map((series: any) => series.map(([start, end]: any) => [start, end]))
+		).toEqual([
+			[
+				[0, 2],
+				[0, 2]
+			],
+			[
+				[2, 8],
+				[2, 8]
+			]
 		])
 	})
 })
