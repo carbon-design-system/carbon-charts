@@ -66,17 +66,11 @@ export class ChartModelCartesian extends ChartModel {
 		]
 		const cells = displayData.map((datum: any) => [
 			datum[groupMapsTo],
-			datum[primaryDomain.identifier] === null ? '&ndash;' : datum[primaryDomain.identifier],
+			datum[primaryDomain.identifier] ?? '&ndash;',
 			datum[primaryRange.identifier] === null || isNaN(datum[primaryRange.identifier])
 				? '&ndash;'
 				: numberFormatter(datum[primaryRange.identifier], localeCode),
-			...(secondaryDomain
-				? [
-						datum[secondaryDomain.identifier] === null
-							? '&ndash;'
-							: datum[secondaryDomain.identifier]
-					]
-				: []),
+			...(secondaryDomain ? [datum[secondaryDomain.identifier] ?? '&ndash;'] : []),
 			...(secondaryRange
 				? [
 						datum[secondaryRange.identifier] === null || isNaN(datum[secondaryRange.identifier])
