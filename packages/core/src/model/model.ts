@@ -110,6 +110,10 @@ export class ChartModel {
 				// make sure linear/log values are numbers
 				if (scaleType === ScaleTypes.LINEAR || scaleType === ScaleTypes.LOG) {
 					allData = allData.map((datum: any) => {
+						// With dual axes, a datum can hold only the field of its own axis
+						if (!(mapsTo in datum)) {
+							return datum
+						}
 						return {
 							...datum,
 							[mapsTo]: datum[mapsTo] === null ? datum[mapsTo] : Number(datum[mapsTo])
