@@ -63,12 +63,12 @@ export class BoxplotChartModel extends ChartModelCartesian {
 			const minNormalValue = min(normalValues)
 			const maxNormalValue = max(normalValues)
 			record.whiskers = {
-				min: minNormalValue
-					? minNormalValue
-					: min([record.quartiles.q_25, record.quartiles.q_50, record.quartiles.q_75]),
-				max: maxNormalValue
-					? maxNormalValue
-					: max([record.quartiles.q_25, record.quartiles.q_50, record.quartiles.q_75])
+				min:
+					minNormalValue ??
+					min([record.quartiles.q_25, record.quartiles.q_50, record.quartiles.q_75]),
+				max:
+					maxNormalValue ??
+					max([record.quartiles.q_25, record.quartiles.q_50, record.quartiles.q_75])
 			}
 
 			boxplotData.push(record)
