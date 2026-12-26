@@ -24,7 +24,7 @@ export class TreemapChartModel extends ChartModel {
 						child.value === null ? '&ndash;' : numberFormatter(child.value, localeCode)
 					])
 				})
-			} else if (getProperty(datum.name) !== null && getProperty(datum.value)) {
+			} else if (getProperty(datum.name) !== null && getProperty(datum, 'value') !== null) {
 				cells.push(['–', datum.name, numberFormatter(datum.value, localeCode)])
 			}
 		})
