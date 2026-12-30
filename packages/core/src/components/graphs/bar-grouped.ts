@@ -199,7 +199,7 @@ export class GroupedBar extends Bar {
 
 	addEventListeners() {
 		const self = this
-		const alwaysShowRulerTooltip = getProperty(this.getOptions(), 'tooltip', 'alwaysShowRulerTooltip')
+		const alwaysShowRulerTooltip = this.useComboRulerTooltip()
 		
 		const bars = this.parent.selectAll('path.bar')
 		
