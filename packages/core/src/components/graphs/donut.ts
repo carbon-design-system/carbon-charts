@@ -34,7 +34,7 @@ export class Donut extends Pie {
 		const options = this.getOptions()
 
 		// Compute the outer radius needed
-		const radius = this.computeRadius()
+		const radius = this.radius
 		const donutTitle = getProperty(options, 'donut', 'center', 'label')
 
 		// Add the number shown in the center of the donut
@@ -73,10 +73,7 @@ export class Donut extends Pie {
 	}
 
 	getInnerRadius() {
-		// Compute the outer radius needed
-		const radius = this.computeRadius()
-
-		return radius * (3 / 4)
+		return this.radius * (3 / 4)
 	}
 
 	centerNumberTween(d3Ref: any) {

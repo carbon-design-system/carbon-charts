@@ -27,6 +27,7 @@ export class Pie extends Component {
 	type = 'pie'
 	renderType = RenderTypes.SVG
 	isRendering = false
+	protected radius = 0
 
 	// We need to store our arcs
 	// So that addEventListeners()
@@ -63,16 +64,6 @@ export class Pie extends Component {
 		// remove any slices that are valued at 0 because they dont need to be rendered and will create extra padding
 		const displayData = this.model.getDisplayData().filter((data: any) => data[valueMapsTo] > 0)
 
-		// Compute the outer radius needed
-		const radius = this.computeRadius()
-
-		this.arc = arc().innerRadius(this.getInnerRadius()).outerRadius(radius)
-
-		// Set the hover arc radius
-		this.hoverArc = arc()
-			.innerRadius(this.getInnerRadius())
-			.outerRadius(radius + pieConfigs.hoverArc.outerRadiusOffset)
-
 		// Setup the pie layout
 		const pieLayout = pie()
 			.value((d: any) => d[valueMapsTo])
@@ -108,9 +99,95 @@ export class Pie extends Component {
 				})
 			)
 			.style('fill', (d: any) => self.model.getFillColor(d.data[groupMapsTo], null, d.data))
-			.attr('d', this.arc)
+
+		const optionName = getProperty(options, 'donut') ? 'donut' : 'pie'
+		const alignment = getProperty(options, optionName, 'alignment')
+
+		const { width } = DOMUtils.getSVGElementSize(this.getParent() as any, {
+			useAttrs: true
+		})
+
+		const centeredDonut = this.type === 'donut' && alignment === Alignments.CENTER
+		const availableRadius = this.computeRadius()
+		let radius = availableRadius
+		let centerOffset = 7
+		const labelGap = 7
+		// Leave room for glyphs that extend beyond the measured text advance.
+		const edgePadding = 4
+
+		// Draw the slice labels
+		const { code: localeCode, number: numberFormatter } = getProperty(options, 'locale')
+		const renderLabels = options.pie.labels.enabled
+		const labelData = renderLabels
+			? pieLayoutData.filter(x => (x.data as any)[valueMapsTo] > 0)
+			: []
+		const labelsGroup = DOMUtils.appendOrSelect(svg, 'g.labels')
+			.attr('role', Roles.GROUP)
+			.attr('data-name', 'labels')
+
+		const labels = labelsGroup
+			.selectAll('text.pie-label')
+			.data(labelData, (d: any) => d.data[groupMapsTo])
+
+		// Remove labels that are existing
+		labels.exit().attr('opacity', 0).remove()
+
+		// Add labels that are being introduced
+		const enteringLabels = labels.enter().append('text').classed('pie-label', true)
+
+		// Update styles & position on existing & entering labels
+		const calloutData: any[] = []
+		const allLabels = enteringLabels
+			.merge(labels as any)
+			.style('text-anchor', 'middle')
+			.text((d: any) => {
+				if (options.pie.labels.formatter) {
+					return options.pie.labels.formatter({
+						...d,
+						percentageValue: convertValueToPercentage(
+							d.data[valueMapsTo],
+							displayData,
+							valueMapsTo,
+							true
+						)
+					})
+				}
+				return (
+					numberFormatter(
+						convertValueToPercentage(d.data[valueMapsTo], displayData, valueMapsTo),
+						localeCode
+					) + '%'
+				)
+			})
+			.each(function (d: any) {
+				d.textOffsetX = this.getComputedTextLength() / 2
+				if (centeredDonut) {
+					// Project the available horizontal space onto the slice's midpoint radius.
+					const x = Math.sin((d.startAngle + d.endAngle) / 2)
+					const space = width / 2 - edgePadding - d.textOffsetX
+					const labelX = (availableRadius + labelGap + d.textOffsetX) * x
+					if (Math.abs(labelX + centerOffset) > space || Math.abs(labelX) > space) {
+						centerOffset = 0
+					}
+					if (x !== 0) {
+						const limit = space / Math.abs(x) - d.textOffsetX - labelGap
+						if (limit > 0) {
+							radius = Math.min(radius, limit)
+						}
+					}
+				}
+			})
+
+		this.radius = radius
+		this.arc = arc().innerRadius(this.getInnerRadius()).outerRadius(radius)
+
+		// Set the hover arc radius
+		this.hoverArc = arc()
+			.innerRadius(this.getInnerRadius())
+			.outerRadius(radius + pieConfigs.hoverArc.outerRadiusOffset)
 
 		allPaths
+			.attr('d', this.arc)
 			.transition()
 			.call((t: any) =>
 				this.services.transitions.setupTransition({
@@ -140,64 +217,14 @@ export class Pie extends Component {
 				self.isRendering = false
 			})
 
-		// Draw the slice labels
-		const { code: localeCode, number: numberFormatter } = getProperty(options, 'locale')
-		const renderLabels = options.pie.labels.enabled
-		const labelData = renderLabels
-			? pieLayoutData.filter(x => (x.data as any)[valueMapsTo] > 0)
-			: []
-		const labelsGroup = DOMUtils.appendOrSelect(svg, 'g.labels')
-			.attr('role', Roles.GROUP)
-			.attr('data-name', 'labels')
-
-		const labels = labelsGroup
-			.selectAll('text.pie-label')
-			.data(labelData, (d: any) => d.data[groupMapsTo])
-
-		// Remove labels that are existing
-		labels.exit().attr('opacity', 0).remove()
-
-		// Add labels that are being introduced
-		const enteringLabels = labels.enter().append('text').classed('pie-label', true)
-
-		// Update styles & position on existing & entering labels
-		const calloutData: any[] = []
-		enteringLabels
-			.merge(labels as any)
-			.style('text-anchor', 'middle')
-			.text((d: any) => {
-				if (options.pie.labels.formatter) {
-					return options.pie.labels.formatter({
-						...d,
-						percentageValue: convertValueToPercentage(
-							d.data[valueMapsTo],
-							displayData,
-							valueMapsTo,
-							true
-						)
-					})
-				}
-				return (
-					numberFormatter(
-						convertValueToPercentage(d.data[valueMapsTo], displayData, valueMapsTo),
-						localeCode
-					) + '%'
-				)
-			})
-			// Calculate dimensions in order to transform
+		allLabels
 			.datum(function (d: any) {
-				const marginedRadius = radius + 7
-
-				const theta = (d.endAngle - d.startAngle) / 2 + d.startAngle
+				const marginedRadius = radius + labelGap
+				const theta = (d.startAngle + d.endAngle) / 2
 				const deg = (theta / Math.PI) * 180
-
-				const textLength = this.getComputedTextLength()
-				d.textOffsetX = textLength / 2
 				d.textOffsetY = deg > 90 && deg < 270 ? 10 : 0
-
 				d.xPosition = (d.textOffsetX + marginedRadius) * Math.sin(theta)
 				d.yPosition = (d.textOffsetY + marginedRadius) * -Math.cos(theta)
-
 				return d
 			})
 			.attr('transform', function (d: any, i: number) {
@@ -242,13 +269,6 @@ export class Pie extends Component {
 		// Render pie label callouts
 		this.renderCallouts(calloutData)
 
-		const optionName = getProperty(options, 'donut') ? 'donut' : 'pie'
-		const alignment = getProperty(options, optionName, 'alignment')
-
-		const { width } = DOMUtils.getSVGElementSize(this.getParent() as any, {
-			useAttrs: true
-		})
-
 		// don't add padding for labels & callouts if they are disabled
 		const xOffset = renderLabels ? pieConfigs.xOffset : 0
 		const yOffset = renderLabels ? pieConfigs.yOffset : 0
@@ -266,7 +286,7 @@ export class Pie extends Component {
 			pieTranslateY += pieConfigs.yOffsetCallout
 		}
 
-		svg.attr('x', pieTranslateX + 7).attr('y', pieTranslateY)
+		svg.attr('x', pieTranslateX + centerOffset).attr('y', pieTranslateY)
 
 		// Add event listeners
 		this.addEventListeners()

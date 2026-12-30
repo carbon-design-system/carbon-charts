@@ -5,6 +5,34 @@ test('DOM has not changed', async ({ page }) => {
 	await checkForDOMChanges(page)
 })
 
+test('centered donut labels stay inside the chart when resized', async ({ page }) => {
+	await page.goto('/tests/fixtures/donut-label-space.html')
+	const chart = page.locator('#chart')
+	const labels = chart.locator('text.pie-label')
+	await expect(labels).toHaveCount(6)
+	for (const width of [200, 480, 200]) {
+		await chart.evaluate((node, size) => {
+			node.parentElement!.style.width = size + 'px'
+		}, width)
+		await expect
+			.poll(() =>
+				chart.locator('.layout-svg-wrapper').evaluate(node => node.getBoundingClientRect().width)
+			)
+			.toBe(width)
+		await expect
+			.poll(() =>
+				chart.evaluate(node => {
+					const bounds = node.getBoundingClientRect()
+					return Array.from(node.querySelectorAll('text.pie-label')).every(label => {
+						const { left, right } = label.getBoundingClientRect()
+						return left >= bounds.left && right <= bounds.right
+					})
+				})
+			)
+			.toBe(true)
+	}
+})
+
 for (const orientation of ['horizontal', 'vertical']) {
 	for (const data of ['zero', 'small']) {
 		test(`${orientation} lollipops keep ${data} values at the baseline`, async ({ page }) => {
