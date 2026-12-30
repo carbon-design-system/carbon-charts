@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 Minwook Shin -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Donut chart</title>
+	</head>
+	<body>
+		<div style="width: 200px"><div id="chart"></div></div>
+		<script type="module">
+			import { DonutChart } from '/src/charts/donut.ts'
+			import '/scss/index.scss'
+
+			new DonutChart(document.getElementById('chart'), {
+				data: [
+					{ group: 'Desktop', value: 20000 },
+					{ group: 'Mobile', value: 65000 },
+					{ group: 'Tablet', value: 75000 },
+					{ group: 'TV', value: 1200 },
+					{ group: 'Console', value: 10000 },
+					{ group: 'Other', value: 25000 }
+				],
+				options: {
+					height: '400px',
+					animations: false,
+					width: '100%',
+					resizable: true,
+					donut: { alignment: 'center', center: { label: 'Devices' } },
+					legend: { position: 'bottom', truncation: { type: 'none' } }
+				}
+			})
+		</script>
+	</body>
+</html>
