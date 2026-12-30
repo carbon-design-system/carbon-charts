@@ -1,5 +1,5 @@
 import { select } from 'd3'
-import { generateSVGPathString, getProperty } from '@/tools'
+import { generateSVGPathString } from '@/tools'
 import { Bar } from './bar'
 import { Events, RenderTypes, ColorClassNameTypes, CartesianOrientations } from '@/interfaces/enums'
 import { Roles } from '@/interfaces/a11y'
@@ -150,7 +150,7 @@ export class SimpleBar extends Bar {
 
 	addEventListeners() {
 		const self = this
-		const alwaysShowRulerTooltip = getProperty(this.getOptions(), 'tooltip', 'alwaysShowRulerTooltip')
+		const alwaysShowRulerTooltip = this.useComboRulerTooltip()
 		
 		const bars = this.parent.selectAll('path.bar')
 		

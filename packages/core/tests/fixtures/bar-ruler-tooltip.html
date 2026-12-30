@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 Minwook Shin -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Bar chart ruler tooltips</title>
+	</head>
+	<body>
+		<script type="module">
+			import { SimpleBarChart } from '/src/charts/bar-simple.ts'
+			import { GroupedBarChart } from '/src/charts/bar-grouped.ts'
+			import '/scss/index.scss'
+
+			for (const [id, Chart] of [['simple', SimpleBarChart], ['grouped', GroupedBarChart]]) {
+				const holder = document.createElement('div')
+				holder.id = id
+				holder.style.width = '500px'
+				document.body.appendChild(holder)
+				new Chart(holder, {
+					data: [
+						{ group: 'East', key: 'Q1', value: 2 },
+						{ group: 'West', key: id === 'simple' ? 'Q2' : 'Q1', value: 3 }
+					],
+					options: {
+						height: '300px',
+						animations: false,
+						tooltip: { alwaysShowRulerTooltip: true },
+						axes: {
+							left: { mapsTo: 'value' },
+							bottom: { mapsTo: 'key', scaleType: 'labels' }
+						}
+					}
+				})
+			}
+		</script>
+	</body>
+</html>

@@ -4,6 +4,12 @@ import { DOMUtils } from '@/services/essentials/dom-utils'
 import { getProperty } from '@/tools'
 
 export class Bar extends Component {
+	// Standalone simple and grouped charts have no ruler to take over hover events.
+	protected useComboRulerTooltip() {
+		const options = this.getOptions()
+		return options.comboChartTypes && getProperty(options, 'tooltip', 'alwaysShowRulerTooltip')
+	}
+
 	// Gets the correct width for bars based on options & configurations
 	protected getBarWidth() {
 		const options = this.getOptions()

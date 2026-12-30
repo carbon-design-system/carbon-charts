@@ -34,3 +34,18 @@ for (const orientation of ['horizontal', 'vertical']) {
 		})
 	}
 }
+
+for (const type of ['simple', 'grouped']) {
+	test(`${type} bars keep their tooltips with alwaysShowRulerTooltip`, async ({ page }) => {
+		await page.goto('/tests/fixtures/bar-ruler-tooltip.html')
+		const chart = page.locator(`#${type}`)
+		const bar = chart.locator('path.bar').first()
+		await expect(bar).toBeVisible()
+		const box = (await bar.boundingBox())!
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+		const tooltip = chart.getByRole('tooltip')
+		await expect(tooltip).toBeVisible()
+		await expect(tooltip).toContainText('East')
+		await expect(tooltip).toContainText('2')
+	})
+}
