@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 Minwook Shin -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Meter chart</title>
+	</head>
+	<body>
+		<div style="width: 480px"><div id="chart"></div></div>
+		<script type="module">
+			import { MeterChart } from '/src/charts/meter.ts'
+			import '/scss/index.scss'
+
+			new MeterChart(document.getElementById('chart'), {
+				data: [
+					{ group: 'Files', value: 202 },
+					{ group: 'Photos', value: 654 },
+					{ group: 'Messages', value: 723 },
+					{ group: 'Other', value: 120 }
+				],
+				options: {
+					height: '130px',
+					animations: false,
+					title: 'Storage',
+					meter: { proportional: { total: 2000, unit: 'GB' } },
+					color: { pairing: { option: 2 } }
+				}
+			})
+		</script>
+	</body>
+</html>

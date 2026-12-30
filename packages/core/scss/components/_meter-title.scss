@@ -11,6 +11,10 @@
 	text.proportional-meter-total,
 	text.percent-value {
 		fill: theme.$text-primary;
+
+		@media (forced-colors: active) {
+			fill: CanvasText;
+		}
 	}
 
 	g.status-indicator {
