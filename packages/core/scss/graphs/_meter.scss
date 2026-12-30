@@ -32,4 +32,16 @@
 		stroke: theme.$border-inverse;
 		stroke-width: 2px;
 	}
+
+	@media (forced-colors: active) {
+		rect.container {
+			fill: Canvas;
+		}
+
+		rect.value,
+		line.rangeIndicator,
+		line.peak {
+			stroke: CanvasText;
+		}
+	}
 }

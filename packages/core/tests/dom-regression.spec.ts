@@ -5,6 +5,25 @@ test('DOM has not changed', async ({ page }) => {
 	await checkForDOMChanges(page)
 })
 
+for (const colorScheme of ['dark', 'light'] as const) {
+	test(`proportional meters use system colors in ${colorScheme} forced colors`, async ({
+		page
+	}) => {
+		await page.emulateMedia({ forcedColors: 'active', colorScheme })
+		await page.goto('/tests/fixtures/meter-forced-colors.html')
+		const chart = page.locator('#chart')
+		const foreground = await chart.evaluate(node => getComputedStyle(node).color)
+		const bars = chart.locator('rect.value')
+		await expect(bars).toHaveCount(4)
+		for (const bar of await bars.all()) {
+			await expect(bar).toHaveCSS('stroke', foreground)
+		}
+		for (const label of ['.proportional-meter-title', '.proportional-meter-total']) {
+			await expect(chart.locator(label)).toHaveCSS('fill', foreground)
+		}
+	})
+}
+
 for (const orientation of ['horizontal', 'vertical']) {
 	for (const data of ['zero', 'small']) {
 		test(`${orientation} lollipops keep ${data} values at the baseline`, async ({ page }) => {
