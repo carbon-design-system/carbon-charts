@@ -79,17 +79,18 @@ export class Title extends Component {
 			const titleString = title.text()
 
 			// get the index for creating the max length substring that fit within the svg
-			// use one less than the index to avoid crowding (the elipsis)
 			const substringIndex = this.getSubstringIndex(
 				title.node(),
 				0,
 				titleString.length - 1,
 				maxWidth - tspanLength
 			)
+			// Leave one character of space before the ellipsis without splitting a surrogate pair.
+			const prefix = untruncatedTitle.substring(0, substringIndex)
 
 			// use the substring as the title (sanitize before writing as HTML to prevent XSS)
 			title
-				.html(sanitizeText(titleString.substring(0, substringIndex - 1)))
+				.html(sanitizeText(Array.from(prefix).slice(0, -1).join('')))
 				.append('tspan')
 				.text('...')
 
@@ -129,16 +130,18 @@ export class Title extends Component {
 	 * @param width the width of the svg container that holds the title
 	 */
 	protected getSubstringIndex(title: any, start: number, end: number, width: number): number {
+		if (!(width > 0) || start > end) {
+			return 0
+		}
+
 		const mid = Math.floor((end + start) / 2)
-		if (title.getSubStringLength(0, mid) > width) {
-			return this.getSubstringIndex(title, start, mid, width)
-		} else if (title.getSubStringLength(0, mid) < width) {
-			if (title.getSubStringLength(0, mid + 1) > width) {
-				return mid
-			}
-			return this.getSubstringIndex(title, mid, end, width)
-		} else {
+		const length = title.getSubStringLength(0, mid)
+		if (length > width) {
+			return mid === start ? 0 : this.getSubstringIndex(title, start, mid, width)
+		}
+		if (length === width || mid === end || title.getSubStringLength(0, mid + 1) > width) {
 			return mid
 		}
+		return mid === start ? end : this.getSubstringIndex(title, mid, end, width)
 	}
 }
